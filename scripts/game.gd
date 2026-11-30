@@ -9,6 +9,7 @@ const WinOverlay = preload("res://scripts/win_overlay.gd")
 const Leaderboard = preload("res://scripts/leaderboard.gd")
 const Dialog = preload("res://scripts/dialog.gd")
 const LoseOverlay = preload("res://scripts/lose_overlay.gd")
+const Feedback = preload("res://scripts/feedback.gd")
 
 signal go_home
 
@@ -287,7 +288,7 @@ func _open_settings() -> void:
 	var dlg := Dialog.new()
 	dlg.setup("Settings", "Level %d" % GameState.level,
 		[["Restart level", "orange"], ["Sound: %s" % ("On" if GameState.sound else "Off"), "green"],
-		["Leaderboard", "blue"], ["Home", "purple"], ["Close", "gray"]])
+		["Send feedback", "red"], ["Leaderboard", "blue"], ["Home", "purple"], ["Close", "gray"]])
 	dlg.chosen.connect(_on_settings_choice)
 	add_child(dlg)
 
@@ -301,8 +302,10 @@ func _on_settings_choice(i: int) -> void:
 		Sfx.stop_all()
 		_toast("Sound " + ("on" if GameState.sound else "off"))
 	elif i == 2:
-		add_child(Leaderboard.new())
+		Feedback.open()
 	elif i == 3:
+		add_child(Leaderboard.new())
+	elif i == 4:
 		go_home.emit()
 
 

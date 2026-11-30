@@ -6,6 +6,7 @@ const Widgets = preload("res://scripts/widgets.gd")
 const Leaderboard = preload("res://scripts/leaderboard.gd")
 const Dialog = preload("res://scripts/dialog.gd")
 const FrameAnim = preload("res://scripts/frame_anim.gd")
+const Feedback = preload("res://scripts/feedback.gd")
 
 signal play
 
@@ -61,6 +62,11 @@ func _ready() -> void:
 	how.pressed.connect(_how_to)
 	row.add_child(how)
 	v.add_child(row)
+	v.add_child(UI.spacer(22, false))
+	var fb := UI.button("Send feedback", "red", 40, Vector2(420, 100))
+	fb.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	fb.pressed.connect(Feedback.open)
+	v.add_child(fb)
 	v.add_child(UI.spacer(30, false))
 	var score := UI.label("Score %d   ·   Bones today %d" % [GameState.score, GameState.bones_today], 38, Color("#A47F72"), 0, Color.WHITE, Color.TRANSPARENT, 500)
 	v.add_child(score)
