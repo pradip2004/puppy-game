@@ -84,7 +84,14 @@ func _offer_update(version: String, notes: String) -> void:
 		return
 	var msg := "Version %s of Puppy Queens is here!" % version
 	if notes != "":
-		msg += "\n\n" + notes.left(260)
+		# show whole lines only, up to ~260 characters
+		var shown := ""
+		for line in notes.split("\n"):
+			if (shown + line).length() > 260:
+				shown += "..."
+				break
+			shown += line + "\n"
+		msg += "\n\n" + shown.strip_edges()
 	msg += "\n\nYour progress is kept."
 	var d := Dialog.new()
 	d.setup("Update!", msg, [["Update now", "orange"], ["Later", "gray"]])
