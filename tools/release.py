@@ -29,6 +29,14 @@ APK = os.path.join(ROOT, "build", "PuppyQueens.apk")
 SAVE = os.path.join(os.environ["APPDATA"], "Godot", "app_userdata", "Puppy Queens", "save.cfg")
 
 
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
+
+def tag_exists(tag):
+    return subprocess.run(["git", "tag", "-l", tag], cwd=ROOT, capture_output=True, text=True).stdout.strip() != ""
+
+
 def run(cmd, **kw):
     print("  $", " ".join(cmd) if isinstance(cmd, list) else cmd)
     return subprocess.run(cmd, cwd=ROOT, check=True, **kw)
@@ -107,10 +115,11 @@ def main():
     old = current_version()
     if not re.fullmatch(r"\d+\.\d+\.\d+", a.version):
         sys.exit("version must look like 1.2.3")
-    if vtuple(a.version) <= vtuple(old) and not (a.version == old and a.dry_run):
+    tag = "v" + a.version
+    # the same version is allowed for a dry run, or to finish a release that failed before tagging
+    if vtuple(a.version) < vtuple(old) or (a.version == old and not a.dry_run and tag_exists(tag)):
         sys.exit("new version %s must be higher than current %s" % (a.version, old))
     notes = open(a.notes_file, encoding="utf-8").read() if a.notes_file else a.notes
-    tag = "v" + a.version
 
     print("1/4 version %s -> %s" % (old, a.version))
     code = set_version(a.version)
@@ -124,7 +133,8 @@ def main():
         return
     print("4/4 commit, tag, push, GitHub Release")
     run(["git", "add", "-A"])
-    run(["git", "commit", "-m", "Release %s\n\n%s" % (tag, notes)])
+    msg = "Release %s\n\n%s\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" % (tag, notes.strip())
+    run(["git", "commit", "-m", msg])
     run(["git", "tag", "-a", tag, "-m", "Puppy Queens %s" % tag])
     run(["git", "push", "origin", "HEAD", "--follow-tags"])
     run([GH, "release", "create", tag, APK, "--title", "Puppy Queens %s" % tag,
